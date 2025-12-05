@@ -2,6 +2,6 @@ import { createApp } from 'vue'
 import './style.css'
 import App from './App.vue'
 import router from './router/index.js'
-import './firebase' // Inicializar Firebase
+import '@/firebase' // Inicializar Firebase
 
 createApp(App).use(router).mount('#app')
