@@ -23,6 +23,10 @@ export const loginWithEmail = async (email, password) => {
   return await signInWithEmailAndPassword(auth, email, password);
 };
 
+export const registerWithEmail = async (email, password) => {
+    return await createUserWithEmailAndPassword(auth, email, password);
+}
+
 export const logout = async () => {
   return await signOut(auth);
 };
