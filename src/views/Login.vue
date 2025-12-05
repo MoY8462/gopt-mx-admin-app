@@ -11,9 +11,8 @@
 
 <script setup>
 import { ref } from 'vue';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/firebase';
 import { useRouter } from 'vue-router';
+import { loginWithEmail } from '@/firebase'; 
 
 const email = ref('');
 const password = ref('');
@@ -21,7 +20,7 @@ const router = useRouter();
 
 const handleLogin = async () => {
   try {
-    await signInWithEmailAndPassword(auth, email.value, password.value);
+    await loginWithEmail(email.value, password.value);
     alert('¡Login exitoso!');
     router.push('/'); 
   } catch (error) {

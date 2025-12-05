@@ -1,5 +1,6 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
@@ -17,4 +18,15 @@ const app = initializeApp(firebaseConfig);
 
 // Initialize Firebase Authentication and export
 export const auth = getAuth(app);
+
+export const loginWithEmail = async (email, password) => {
+  return await signInWithEmailAndPassword(auth, email, password);
+};
+
+export const logout = async () => {
+  return await signOut(auth);
+};
+
+export { onAuthStateChanged };
+
 export default app;

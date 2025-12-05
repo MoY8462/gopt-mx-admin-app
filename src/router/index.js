@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import Home from '../views/Home.vue';
-import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { auth } from '../firebase';
 
 const routes = [
     { path: '/', name: 'Home', component: () => import('@/views/Home.vue'), meta: { requiresAuth: true } },
@@ -15,11 +15,14 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
     const requiresAuth = to.matched.some(record => record.meta.requiresAuth);
-    const auth = getAuth(); // Obtiene la instancia de Auth
+    const user = auth.currentUser;
 
     // Si la ruta requiere autenticación y no hay usuario logueado
-    if (requiresAuth && !auth.currentUser) {
+    if (requiresAuth && !user) {
         next('/login'); // Redirige a Login
+    } else if (to.path === '/login' && user) {
+        // Si ya está autenticado y trata de ir a login, redirigir a home
+        next('/');
     } else {
         next(); // Permite el paso
     }
