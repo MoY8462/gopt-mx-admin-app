@@ -1,7 +1,6 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
-import { getAuth } from "firebase/auth";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, getAuth } from 'firebase/auth';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBamkzWVmbHfZ28aTORl1-W-zVBtbyGbFw",
@@ -24,7 +23,29 @@ export const loginWithEmail = async (email, password) => {
 };
 
 export const registerWithEmail = async (email, password) => {
-    return await createUserWithEmailAndPassword(auth, email, password);
+  // Guardar el usuario actual (admin)
+  const currentUser = auth.currentUser;
+  
+  try {
+    // Crear una segunda instancia de Firebase para crear el usuario sin afectar la sesión
+    const secondaryApp = initializeApp(firebaseConfig, "Secondary");
+    const secondaryAuth = getAuth(secondaryApp);
+    
+    // Crear el nuevo usuario en la instancia secundaria
+    await createUserWithEmailAndPassword(secondaryAuth, email, password);
+    
+    // Cerrar sesión en la instancia secundaria
+    await signOut(secondaryAuth);
+    
+    // Eliminar la app secundaria
+    //await secondaryApp.delete();
+    
+    // La sesión del admin principal permanece intacta
+    return { success: true, message: 'Usuario creado exitosamente' };
+  } catch (error) {
+    console.error('Error al crear usuario:', error);
+    throw error;
+  }
 }
 
 export const logout = async () => {

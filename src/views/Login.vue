@@ -61,7 +61,7 @@
           <!-- Botón de Login -->
           <button 
             @click="handleLogin"
-            class="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-4 rounded-lg shadow-lg transition duration-300 ease-in-out transform hover:scale-[1.02] active:scale-[0.98]">
+            class="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-4 rounded-lg shadow-lg transition duration-300 ease-in-out transform hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary/50">
             Ingresar
           </button>
 
@@ -90,26 +90,81 @@
         © 2025 GOPT Mexicana. Todos los derechos reservados.
       </p>
     </div>
+    
+    <Toast 
+      v-if="showToast"
+      :message="toastMessage" 
+      :error="toastError" 
+      @click="showToast = false"
+    />
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { loginWithEmail } from '@/firebase'; 
+import { loginWithEmail } from '@/firebase';
+import Toast from '@/components/Toast.vue';
 
 const email = ref('');
 const password = ref('');
 const router = useRouter();
+const showToast = ref(false);
+const toastMessage = ref('');
+const toastError = ref(false);
+
+const displayToast = (message, isError = false) => {
+  toastMessage.value = message;
+  toastError.value = isError;
+  showToast.value = true;
+  setTimeout(() => {
+    showToast.value = false;
+  }, 3000);
+};
 
 const handleLogin = async () => {
   try {
+    // Validar que los campos no estén vacíos
+    if (!email.value.trim() || !password.value.trim()) {
+      displayToast('Por favor, completa todos los campos.', true);
+      return;
+    }
+    
+    // Validar que el email esté permitido
+    const allowedEmails = ['etobon96@gmail.com', 'moy.sav21@gmail.com'];
+    
+    if (!allowedEmails.includes(email.value.toLowerCase().trim())) {
+      displayToast('Acceso denegado. No tienes permisos para acceder a esta aplicación.', true);
+      return;
+    }
+    
     await loginWithEmail(email.value, password.value);
-    alert('¡Login exitoso!');
     router.push('/'); 
   } catch (error) {
     console.error(error.message);
-    alert('Error al iniciar sesión: ' + error.message);
+    
+    // Mensajes de error específicos
+    let errorMsg = 'Error al iniciar sesión';
+    switch (error.code) {
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+        errorMsg = 'Credenciales incorrectas. Verifica tu email y contraseña.';
+        break;
+      case 'auth/invalid-email':
+        errorMsg = 'El correo electrónico no es válido.';
+        break;
+      case 'auth/user-disabled':
+        errorMsg = 'Esta cuenta ha sido deshabilitada.';
+        break;
+      case 'auth/too-many-requests':
+        errorMsg = 'Demasiados intentos fallidos. Intenta más tarde.';
+        break;
+      default:
+        errorMsg = error.message || 'Error al iniciar sesión';
+    }
+    
+    displayToast(errorMsg, true);
   }
 };
 
