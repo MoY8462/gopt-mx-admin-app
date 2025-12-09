@@ -105,6 +105,7 @@
             v-if="showCreateUserModal" 
             @close="showCreateUserModal = false"
             @success="handleUserCreated"
+            @error="handleUserError"
         />
         <DeleteConfirmModal 
             v-if="showDeleteModal"
@@ -173,6 +174,10 @@ const handleLogout = async () => {
 const handleUserCreated = () => {
     displayToast('Usuario creado exitosamente');
     loadUsers(); // Recargar la lista de usuarios
+};
+
+const handleUserError = (errorMessage) => {
+    displayToast(errorMessage, true);
 };
 
 const openDeleteModal = (usuario) => {

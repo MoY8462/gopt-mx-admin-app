@@ -1,17 +1,18 @@
 <template>
     
-    <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" @click.self="closeModal">
+    <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" @click.self="closeModal">
         <div 
             ref="formContainer"
-            class="bg-white rounded-lg shadow-lg p-6 max-w-md w-full mx-4 transition-all duration-300"
+            class="bg-white rounded-lg shadow-lg w-full mx-4 transition-all duration-300 max-h-[90vh] flex flex-col"
+            style="max-width: 28rem;"
             :style="{ minHeight: formHeight }">
             
-            <div v-if="isLoading" class="flex items-center justify-center" :style="{ minHeight: formHeight }">
+            <div v-if="isLoading" class="flex items-center justify-center py-12" :style="{ minHeight: formHeight }">
                 <Spinner text="Creando usuario..." />
             </div>
             
-            <div v-else>
-                <header class="flex items-center justify-between mb-4 border-b pb-3">
+            <div v-else class="flex flex-col max-h-[90vh]">
+                <header class="flex items-center justify-between p-6 border-b flex-shrink-0">
                 <h1 class="text-xl font-semibold">Creación de usuario</h1>
                 <button @click="closeModal" class="text-red-500 hover:text-red-700 transition">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -20,9 +21,11 @@
                 </button>
             </header>
             
+            <!-- Contenedor con scroll -->
+            <div class="overflow-y-auto flex-1 px-6 py-4">
             <div class="space-y-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Correo Electrónico</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Correo Electrónico <span class="text-red-500">*</span></label>
                     <input 
                         v-model="email" 
                         type="email" 
@@ -31,7 +34,7 @@
                     />
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Confirmar Correo</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Confirmar Correo <span class="text-red-500">*</span></label>
                     <input 
                         v-model="emailConfirm" 
                         type="email" 
@@ -40,7 +43,7 @@
                     />
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Contraseña</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Contraseña <span class="text-red-500">*</span></label>
                     <input 
                         v-model="password" 
                         type="password" 
@@ -49,7 +52,7 @@
                     />
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Confirmar Contraseña</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Confirmar Contraseña <span class="text-red-500">*</span></label>
                     <input 
                         v-model="passwordConfirm" 
                         type="password" 
@@ -70,20 +73,22 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Nombre</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nombre <span class="text-red-500">*</span></label>
                         <input 
                             v-model="nombre" 
                             type="text" 
                             placeholder="Juan"
+                            @input="validateTextOnly($event, 'nombre')"
                             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none"
                         />
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Apellido Paterno</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Apellido Paterno <span class="text-red-500">*</span></label>
                         <input 
                             v-model="apellidoPaterno" 
                             type="text" 
                             placeholder="Pérez"
+                            @input="validateTextOnly($event, 'apellidoPaterno')"
                             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none"
                         />
                     </div>
@@ -94,23 +99,24 @@
                         v-model="apellidoMaterno" 
                         type="text" 
                         placeholder="López"
+                        @input="validateTextOnly($event, 'apellidoMaterno')"
                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none"
                     />
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Edad</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Edad <span class="text-red-500">*</span></label>
                         <input 
                             v-model.number="edad" 
                             type="number" 
                             min="1"
                             max="120"
                             placeholder="30"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none hide-number-arrows"
                         />
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Sexo</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Sexo <span class="text-red-500">*</span></label>
                         <select 
                             v-model="sexo"
                             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
@@ -125,7 +131,12 @@
                         {{ errorMessage }}
                     </p>
                 </div>
-                <div class="flex gap-3 pt-4">
+            </div>
+            </div>
+            
+            <!-- Footer con botones (fuera del scroll) -->
+            <div class="p-6 border-t flex-shrink-0">
+                <div class="flex gap-3">
                     <button 
                         @click="validateInputs"
                         class="flex-1 bg-primary hover:bg-primary/90 text-white font-semibold py-2 px-4 rounded-lg transition">
@@ -165,7 +176,7 @@ const formContainer = ref(null);
 const formHeight = ref('auto');
 
 // Definir emit para comunicarse con el padre
-const emit = defineEmits(['close', 'success']);
+const emit = defineEmits(['close', 'success', 'error']);
 
 // Capturar la altura del formulario al montar el componente
 onMounted(async () => {
@@ -177,6 +188,22 @@ onMounted(async () => {
 
 const closeModal = () => {
     emit('close'); // Emitir evento al padre
+};
+
+// Validar que solo se ingresen letras (y espacios, acentos, ñ)
+const validateTextOnly = (event, field) => {
+    const value = event.target.value;
+    const regex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]*$/;
+    
+    if (!regex.test(value)) {
+        // Remover caracteres no permitidos
+        event.target.value = value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '');
+        
+        // Actualizar el modelo
+        if (field === 'nombre') nombre.value = event.target.value;
+        if (field === 'apellidoPaterno') apellidoPaterno.value = event.target.value;
+        if (field === 'apellidoMaterno') apellidoMaterno.value = event.target.value;
+    }
 };
 
 const handleRegister = async () => {
@@ -223,29 +250,100 @@ const handleRegister = async () => {
     closeModal();
     isLoading.value = false;
   } catch (error) {
+    console.error('Error al crear usuario:', error);
+    
     // Mensajes de error más específicos
+    let errorMsg = '';
+    
     switch (error.code) {
         case 'auth/email-already-in-use':
-            errorMessage.value = 'Este correo electrónico ya está registrado.';
+            errorMsg = 'Este correo electrónico ya ha sido registrado previamente. Por favor, utiliza otro correo.';
             break;
         case 'auth/invalid-email':
-            errorMessage.value = 'El correo electrónico no es válido.';
+            errorMsg = 'El formato del correo electrónico no es válido.';
             break;
         case 'auth/weak-password':
-            errorMessage.value = 'La contraseña es muy débil. Debe tener al menos 6 caracteres.';
+            errorMsg = 'La contraseña es muy débil. Debe tener al menos 6 caracteres.';
+            break;
+        case 'auth/operation-not-allowed':
+            errorMsg = 'El registro de usuarios está deshabilitado temporalmente.';
+            break;
+        case 'auth/network-request-failed':
+            errorMsg = 'Error de conexión. Verifica tu conexión a internet.';
             break;
         default:
-            errorMessage.value = error.message || 'Error al registrar usuario';
+            // Error genérico para cualquier otro caso
+            errorMsg = 'Ocurrió un error al crear el usuario. Por favor, intenta nuevamente.';
     }
-    errorSuccess.value = true;
+    
+    // Cerrar el modal y mostrar toast con el error
     isLoading.value = false;
+    closeModal();
+    emit('error', errorMsg);
   }
 };
 
 const validateInputs = () => {
+    // Validar campos vacíos
+    if (!email.value.trim()) {
+        errorMessage.value = 'El correo electrónico es obligatorio.';
+        errorSuccess.value = true;
+        return false;
+    }
+    
+    if (!emailConfirm.value.trim()) {
+        errorMessage.value = 'Debes confirmar el correo electrónico.';
+        errorSuccess.value = true;
+        return false;
+    }
+    
+    if (!password.value.trim()) {
+        errorMessage.value = 'La contraseña es obligatoria.';
+        errorSuccess.value = true;
+        return false;
+    }
+    
+    if (!passwordConfirm.value.trim()) {
+        errorMessage.value = 'Debes confirmar la contraseña.';
+        errorSuccess.value = true;
+        return false;
+    }
+    
+    if (!nombre.value.trim()) {
+        errorMessage.value = 'El nombre es obligatorio.';
+        errorSuccess.value = true;
+        return false;
+    }
+    
+    if (!apellidoPaterno.value.trim()) {
+        errorMessage.value = 'El apellido paterno es obligatorio.';
+        errorSuccess.value = true;
+        return false;
+    }
+    
+    if (!edad.value) {
+        errorMessage.value = 'La edad es obligatoria.';
+        errorSuccess.value = true;
+        return false;
+    }
+    
+    if (!sexo.value) {
+        errorMessage.value = 'Debes seleccionar un sexo.';
+        errorSuccess.value = true;
+        return false;
+    }
+    
     // Validar emails
     if (email.value !== emailConfirm.value) {
         errorMessage.value = 'Los correos electrónicos no coinciden.';
+        errorSuccess.value = true;
+        return false;
+    }
+    
+    // Validar formato de email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.value)) {
+        errorMessage.value = 'El formato del correo electrónico no es válido.';
         errorSuccess.value = true;
         return false;
     }
@@ -264,9 +362,22 @@ const validateInputs = () => {
         return false;
     }
     
-    // Validar campos requeridos
-    if (!email.value || !nombre.value || !apellidoPaterno.value || !edad.value || !sexo.value) {
-        errorMessage.value = 'Por favor, completa todos los campos obligatorios.';
+    // Validar que nombres solo contengan letras
+    const textRegex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+    if (!textRegex.test(nombre.value)) {
+        errorMessage.value = 'El nombre solo debe contener letras.';
+        errorSuccess.value = true;
+        return false;
+    }
+    
+    if (!textRegex.test(apellidoPaterno.value)) {
+        errorMessage.value = 'El apellido paterno solo debe contener letras.';
+        errorSuccess.value = true;
+        return false;
+    }
+    
+    if (apellidoMaterno.value && !textRegex.test(apellidoMaterno.value)) {
+        errorMessage.value = 'El apellido materno solo debe contener letras.';
         errorSuccess.value = true;
         return false;
     }
@@ -285,3 +396,16 @@ const validateInputs = () => {
     return true;
 };
 </script>
+
+<style scoped>
+/* Ocultar flechas del input tipo number */
+.hide-number-arrows::-webkit-outer-spin-button,
+.hide-number-arrows::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.hide-number-arrows[type=number] {
+    -moz-appearance: textfield;
+}
+</style>
